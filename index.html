@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <script src="https://kit.fontawesome.com/b6140aca20.js" crossorigin="anonymous"></script>
+ <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+ <script type="text/javascript">
+ (function(){
+ // Replace YOUR_PUBLIC_KEY with the one from your EmailJS Account settings
+ emailjs.init("1A3VmWs_BTaOyn-RU");
+ })();
+ </script>
+ <title>Jens Harina Bakeshop</title>
+ <style>
+ /* --- Root Variables & Reset --- */
+ :root {
+ --main-color: rgb(199, 68, 68); 
+ --nav-color: rgb(201, 68, 68); 
+ --bg-color: rgb(247, 238, 238);
+ --black: #0f2f6a; 
+ --white: #ffffff;
+ --text-gray: #666;
+ --shadow: 0 .5rem 1rem rgba(0,0,0,.1);
+ }
+
+ * { 
+ margin: 0; padding: 0;
+ box-sizing: border-box;
+ font-family: Verdana, Geneva, Tahoma, sans-serif;
+ transition: all .2s ease-out;
+ }
+
+ html {
+ font-size: 62.5%; 
+ scroll-behavior: smooth;
+ overflow-x: hidden;
+ }
+
+ body { background-color: var(--bg-color); color: var(--black); }
+
+ /* --- Header & Navigation --- */
+ .header {
+ background-color: var(--nav-color);
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ padding: 1rem 7%;
+ position: fixed; top: 0; left: 0; right: 0;
+ z-index: 1000;
+ box-shadow: var(--shadow);
+ }
+
+ .header .logo { 
+ display: flex; align-items: center; gap: 1.2rem;
+ font-size: 2.2rem; color: #fff; font-weight: bold; text-decoration: none; 
+ }
+
+ .header .logo img { height: 5rem; width: 5rem; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+
+ .header .navbar { display: flex; justify-content: center; flex: 1; }
+
+ .header .navbar a {
+ color: #fff; font-size: 1.4rem; margin: 0 1.5rem;
+ text-decoration: none; padding-bottom: .5rem;
+ border-bottom: .3rem solid transparent;
+ white-space: nowrap;
+ }
+
+ .header .navbar a:hover { color: var(--black); border-bottom-color: var(--black); }
+
+ .header .icons { display: flex; align-items: center; }
+ .header .icons div { color: #fff; cursor: pointer; font-size: 2.2rem; margin-left: 1.5rem; position: relative; }
+
+ #menu-btn { display: none; }
+
+ /* --- Search Form --- */
+ .search-from {
+ position: absolute; top: 115%; right: -100%;
+ width: 35rem; height: 5rem; background: #fff;
+ border-radius: .5rem; display: flex; align-items: center; box-shadow: var(--shadow);
+ z-index: 1001;
+ visibility: hidden;
+ opacity: 0;
+ pointer-events: none; 
+ transition: all .3s ease;
+ }
+ .search-from.active { 
+ right: 7%; 
+ visibility: visible;
+ opacity: 1;
+ pointer-events: auto;
+ }
+ .search-from input { height: 100%; width: 100%; padding: 1.2rem; font-size: 1.6rem; color: var(--black); border: none; outline: none; }
+ .search-from label { font-size: 2rem; padding-right: 1.5rem; color: var(--black); cursor: pointer; }
+
+ /* --- Cart Sidebar --- */
+ .cart-badge {
+ position: absolute; top: -0.5rem; right: -1rem;
+ background: var(--black); color: #fff; border-radius: 50%;
+ padding: 0.2rem 0.6rem; font-size: 1.2rem; display: none;
+ }
+
+ .shopping-cart {
+ position: fixed; top: 0; right: -100%;
+ height: 100%; width: 40rem; background: #fff;
+ z-index: 1010; padding: 2rem; box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+ display: flex; flex-direction: column;
+ }
+ .shopping-cart.open { right: 0; }
+ #cart-items { flex-grow: 1; overflow-y: auto; margin-top: 2rem; padding-right: 1rem; }
+
+ /* --- QUANTITY STEPPER --- */
+ .cart-item-row {
+ display: flex; justify-content: space-between; align-items: center;
+ margin-bottom: 2rem; padding: 1.5rem; background: #f9f9f9; border-radius: 1rem;
+ }
+
+ .qty-controls {
+ display: flex; align-items: center; background: #eee;
+ border-radius: 5rem; padding: 0.3rem; margin-top: 0.8rem; width: fit-content;
+ }
+
+ .qty-btn {
+ height: 3rem; width: 3rem; border-radius: 50%; border: none;
+ background: #fff; color: var(--black); cursor: pointer;
+ display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+ box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+ }
+ .qty-btn:hover { background: var(--main-color); color: #fff; }
+ .qty-btn.trash:hover { background: #e74c3c; color: #fff; }
+
+ .qty-value { font-size: 1.4rem; font-weight: bold; margin: 0 1.2rem; min-width: 1.5rem; text-align: center; }
+
+ /* --- Form Persistence --- */
+ .checkout-input {
+ width: 100%; padding: 1rem; margin-top: 1rem;
+ border: 1px solid #ddd; border-radius: 0.5rem; font-size: 1.3rem;
+ }
+ .checkout-label { display: block; font-size: 1.1rem; margin-top: 1.5rem; color: #888; font-weight: bold; }
+
+ /* --- Content Sections --- */
+ main { padding-top: 10rem; }
+ .content-section { padding: 5rem 7%; border-bottom: 0.1rem solid #ddd; }
+ .content-section h2 { font-size: 3rem; text-align: center; margin-bottom: 4rem; }
+
+ .item-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr)); gap: 2.5rem; }
+
+ /* --- Custom Grid for Breads Section (3 cols, 5 rows) --- */
+ #breads .item-grid {
+ grid-template-columns: repeat(3, 1fr);
+ }
+
+ .item-card { 
+ background: #fff; padding: 2.5rem; border-radius: .8rem; 
+ text-align: center; box-shadow: 0 .5rem 1rem rgba(0,0,0,0.05);
+ display: flex; flex-direction: column;
+ }
+ .item-card img { width: 100%; height: 18rem; object-fit: cover; border-radius: .5rem; }
+ .item-card h3 { font-size: 1.8rem; margin-top: 1.5rem; }
+ .item-description { font-size: 1.3rem; color: var(--text-gray); line-height: 1.4; margin: 0.8rem 0 1.5rem; flex-grow: 1; }
+ .unit-select { width: 100%; padding: 0.8rem; margin-bottom: 1.5rem; border: 1px solid #ddd; border-radius: 0.4rem; font-size: 1.3rem; }
+
+ .add-to-cart {
+ background: var(--main-color); color: #fff; 
+ padding: 1.2rem; font-size: 1.3rem; cursor: pointer; border-radius: .5rem; font-weight: bold; width: 100%; border: none;
+ }
+ .add-to-cart:hover { letter-spacing: 0.1rem; filter: brightness(1.1); }
+
+ .clear-cart-btn {
+ display: block; width: 100%; text-align: center; margin-top: 1.5rem;
+ color: #999; font-size: 1.2rem; text-decoration: none; cursor: pointer;
+ border: none; background: none;
+ }
+ .clear-cart-btn:hover { color: #e74c3c; }
+ /* Styling for the Confirm button in the cart */
+ .btn {
+ display: block;
+ width: 100%;
+ background: var(--main-color);
+ color: #fff;
+ padding: 1.2rem;
+ font-size: 1.5rem;
+ cursor: pointer;
+ border-radius: .5rem;
+ font-weight: bold;
+ border: none;
+ margin-top: 1rem;
+ text-align: center;
+ text-decoration: none;
+ }
+
+ .btn:hover {
+ letter-spacing: 0.1rem;
+ filter: brightness(1.1);
+ }
+
+ /* --- MOBILE MENU & ANIMATION --- */
+ @media (max-width: 991px) {
+ .header { padding: 1.5rem 2rem; }
+ .shopping-cart { width: 100%; }
+ /* Reset bread grid on smaller screens for readability */
+ #breads .item-grid { grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr)); }
+ }
+
+ @media (max-width: 768px) {
+ #menu-btn { display: inline-block; }
+ .header .navbar {
+ position: absolute;
+ top: 100%; left: 0; right: 0;
+ background: var(--nav-color);
+ flex-direction: column;
+ display: flex;
+ max-height: 0;
+ opacity: 0;
+ overflow: hidden;
+ transition: max-height 0.4s ease-in-out, opacity 0.3s ease;
+ border-top: 1px solid rgba(255,255,255,0.2);
+ z-index: 1005;
+ }
+ .header .navbar.active { 
+ max-height: 100rem; 
+ opacity: 1;
+ padding-bottom: 2rem;
+ }
+ .header .navbar a {
+ margin: 1rem 1.5rem;
+ padding: 1.5rem;
+ font-size: 1.8rem;
+ border-bottom: none;
+ text-align: center;
+ display: block;
+ }
+ .search-from { width: 90%; right: 5%; top: 100%; }
+ .search-from.active { right: 5%; }
+ }
+
+ @media (max-width: 450px) {
+ html { font-size: 50%; }
+ .header .logo { font-size: 1.8rem; }
+ }
+
+ @media (max-width: 850px) {
+ .item-grid, #breads .item-grid { grid-template-columns: 1fr; }
+ main { padding-top: 9rem; }
+ }
+ </style>
+</head>
+<body>
+
+ <header class="header">
+ <a href="#" class="logo">
+ <img src="Images/Logo.png" alt="Jens Harina Bakeshop Logo">
+ Jens Harina Bakeshop
+ </a>
+
+ <nav class="navbar">
+ <a href="#featured">Featured</a>
+ <a href="#popular">Popular</a>
+ <a href="#breads">Breads</a>
+ <a href="#desserts">Desserts</a>
+ <a href="#about">About</a>
+ </nav>
+
+ <div class="icons">
+ <div class="fas fa-search" id="search-btn"></div>
+ <div class="cart-btn" id="cart-btn">
+ <i class="fas fa-shopping-cart"></i>
+ <span class="cart-badge" id="cart-badge">0</span>
+ </div>
+ <div class="fas fa-bars" id="menu-btn"></div>
+ </div>
+
+ <form action="" class="search-from">
+ <input type="search" id="search-box" placeholder="Search our bakes..." oninput="filterProducts()">
+ <label for="search-box" class="fas fa-search"></label>
+ </form>
+ </header>
+
+ <aside class="shopping-cart" id="shopping-cart">
+ <div style="display:flex; justify-content: space-between; align-items:center;">
+ <h3 style="font-size: 2.2rem;">My Order</h3>
+ <span id="close-cart" style="font-size: 3rem; cursor:pointer;">&times;</span>
+ </div>
+ <div id="cart-items"></div>
+ <div style="padding-top: 2rem; border-top: 2px solid #eee;">
+ <label class="checkout-label">PICKUP DATE</label>
+ <input type="date" id="pickup-date" class="checkout-input persist">
+ <label class="checkout-label">PICKUP TIME</label>
+ <input type="time" id="pickup-time" class="checkout-input persist">
+ <h4 style="font-size: 1.8rem; display:flex; justify-content:space-between; margin: 1.5rem 0;">
+ <span>Total:</span> <span>$<span id="cart-total">0.00</span></span>
+ </h4>
+ <button class="btn" onclick="confirmSchedule()">Confirm Schedule</button>
+ <button class="clear-cart-btn" onclick="clearCart()">
+ <i class="fas fa-trash-alt"></i> Clear All Items
+ </button>
+ </div>
+ </aside>
+
+
+
+
+
+
+
+
+ <main>
+ <section id="featured" class="content-section">
+ <h2>✨ Featured</h2>
+ <div class="item-grid">
+ <div class="item-card">
+ <img src="Images/spanishbread.jpeg" alt="Spanish Bread">
+ <h3>Spanish Bread</h3>
+ <p class="item-description">Sweet, buttery Filipino bread rolls coated in golden breadcrumbs.</p>
+ <select class="unit-select" id="sel-lim-1">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Spanish Bread', 'sel-lim-1')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ubecakeflan.png" alt="Ube Cake Flan">
+ <h3>Ube Cake Flan</h3>
+ <p class="item-description">Round Ube cake with a leche flan center.</p>
+ <select class="unit-select" id="sel-lim-2">
+ <option value="48.00">1 Cake - $48.00</option>
+ <option value="96.00">2 Cakes - $96.00</option>
+ <option value="144.00">3 Cakes - $144.00</option>
+ <option value="192.00">4 Cakes - $192.00</option>
+ <option value="240.00">4 Cakes - $240.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cake', 'sel-lim-2')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/specialensaymadaspecial.jpeg" alt="Ube Cheese Ensaymada Special">
+ <h3>Ube Cheese Ensaymada Special</h3>
+ <p class="item-description">Soft and sweet Filipino bread with an ube filling with icing and a grated eden cheese topping.</p>
+ <select class="unit-select" id="sel-lim-3">
+ <option value="20.00">1 Dozen - $20.00</option>
+ <option value="40.00">2 Dozen - $40.00</option>
+ <option value="60.00">3 Dozen - $60.00</option>
+ <option value="80.00">4 Dozen - $80.00</option>
+ <option value="100.00">5 Dozen - $100.00</option>
+ <option value="120.00">6 Dozen - $120.00</option>
+ <option value="140.00">7 Dozen - $140.00</option>
+ <option value="160.00">8 Dozen - $160.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cheese Ensaymada Special', 'sel-lim-3')">Add to Cart</button>
+ </div>
+ </div>
+ </section>
+
+
+
+
+
+
+ <section id="popular" class="content-section">
+ <h2>⭐ Most Popular</h2>
+ <div class="item-grid">
+ <div class="item-card">
+ <img src="Images/ubecakeroll.jpeg" alt="Ube Cake Roll">
+ <h3>Ube Cake Roll</h3>
+ <p class="item-description">Cake roll made out of ube with a creamy white icing.</p>
+ <select class="unit-select" id="sel-pop-1">
+ <option value="28.00">1 Roll - $28.00</option>
+ <option value="56.00">2 Rolls - $56.00</option>
+ <option value="84.00">3 Rolls - $84.00</option>
+ <option value="112.00">4 Rolls - $112.00</option>
+ <option value="140.00">5 Rolls - $140.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cake Roll', 'sel-pop-1')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ensaymada.jpeg" alt="Ensaymada">
+ <h3>Ensaymada</h3>
+ <p class="item-description">Soft bread topped with margarine and white sugar.</p>
+ <select class="unit-select" id="sel-pop-2">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ensaymada', 'sel-pop-2')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/specialensaymadaspecial.jpeg" alt="Ube Cheese Ensaymada Special">
+ <h3>Ube Cheese Ensaymada Special</h3>
+ <p class="item-description">Soft and sweet Filipino bread with an ube filling with icing and a grated eden cheese topping.</p>
+ <select class="unit-select" id="sel-pop-3">
+ <option value="20.00">1 Dozen - $20.00</option>
+ <option value="40.00">2 Dozen - $40.00</option>
+ <option value="60.00">3 Dozen - $60.00</option>
+ <option value="80.00">4 Dozen - $80.00</option>
+ <option value="100.00">5 Dozen - $100.00</option>
+ <option value="120.00">6 Dozen - $120.00</option>
+ <option value="140.00">7 Dozen - $140.00</option>
+ <option value="160.00">8 Dozen - $160.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cheese Ensaymada Special', 'sel-pop-3')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ubecrinkles.jpeg" alt="Ube Crinkles">
+ <h3>Ube Crinkles</h3>
+ <p class="item-description">Soft ube cookie covered in powdered sugar.</p>
+ <select class="unit-select" id="sel-pop-4">
+ <option value="12.00">16pc - $14.00</option>
+ <option value="28.00">32pc - $28.00</option>
+ <option value="42.00">48pc - $42.00</option>
+ <option value="56.00">64pc - $56.00</option>
+ <option value="70.00">80pc - $70.00</option>
+ <option value="84.00">96pc - $84.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Crinkles', 'sel-pop-4')">Add to Cart</button>
+ </div>
+ </div>
+ </section>
+
+ 
+ 
+ 
+ 
+ 
+ 
+ <section id="breads" class="content-section">
+ <h2>🥖 Freshly Baked Breads</h2>
+ <div class="item-grid">
+ <div class="item-card">
+ <img src="Images/pandesal.jpeg" alt="Pandesal">
+ <h3>Classic Pandesal</h3>
+ <p class="item-description">A soft Philippine bread that is perfect for breakfast.</p>
+ <select class="unit-select" id="sel-brd-1">
+ <option value="12.00">16pc - $13.00</option>
+ <option value="26.00">32pc - $26.00</option>
+ <option value="39.00">48pc - $39.00</option>
+ <option value="52.00">64pc - $52.00</option>
+ <option value="65.00">80pc - $65.00</option>
+ <option value="78.00">96pc - $78.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Classic Pandesal', 'sel-brd-1')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/cocobread.jpeg" alt="Coco Bread">
+ <h3>Coco Bread</h3>
+ <p class="item-description">A bread with a coconut and brown sugar filling.</p>
+ <select class="unit-select" id="sel-brd-2">
+ <option value="15.00">1 Dozen - $15.00</option>
+ <option value="30.00">2 Dozen - $30.00</option>
+ <option value="45.00">3 Dozen - $45.00</option>
+ <option value="60.00">4 Dozen - $60.00</option>
+ <option value="75.00">5 Dozen - $75.00</option>
+ <option value="90.00">6 Dozen - $90.00</option>
+ <option value="105.00">7 Dozen - $105.00</option>
+ <option value="120.00">8 Dozen - $120.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Classic Pandesal', 'sel-brd-2')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ubecheesepandesal.jpeg" alt="Ube Cheese Pandesal">
+ <h3>Ube Cheese Pandesal</h3>
+ <p class="item-description">Soft purple yam flavored rolls a purple yam filling.</p>
+ <select class="unit-select" id="sel-brd-3">
+ <option value="15.00">1 Dozen - $15.00</option>
+ <option value="30.00">2 Dozen - $30.00</option>
+ <option value="45.00">3 Dozen - $45.00</option>
+ <option value="60.00">4 Dozen - $60.00</option>
+ <option value="75.00">5 Dozen - $75.00</option>
+ <option value="90.00">6 Dozen - $90.00</option>
+ <option value="105.00">7 Dozen - $105.00</option>
+ <option value="120.00">8 Dozen - $120.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cheese Pandesal', 'sel-brd-3')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/spanishbread.jpeg" alt="Spanish bread">
+ <h3>Spanish Bread</h3>
+ <p class="item-description">Sweet, buttery Filipino bread rolls coated in golden breadcrumbs.</p>
+ <select class="unit-select" id="sel-brd-4">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Spanish bread', 'sel-brd-4')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ensaymada.jpeg" alt="Ensaymada">
+ <h3>Ensaymada</h3>
+ <p class="item-description">Soft bread topped with margarine and white sugar.</p>
+ <select class="unit-select" id="sel-brd-5">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ensaymada', 'sel-brd-5')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/edencheese.jpeg" alt="Eden Cheese Bread">
+ <h3>Eden Cheese Bread</h3>
+ <p class="item-description">Super soft bread with an eden cheese filling</p>
+ <select class="unit-select" id="sel-brd-6">
+ <option value="15.00">1 Dozen - $15.00</option>
+ <option value="30.00">2 Dozen - $30.00</option>
+ <option value="45.00">3 Dozen - $45.00</option>
+ <option value="60.00">4 Dozen - $60.00</option>
+ <option value="75.00">5 Dozen - $75.00</option>
+ <option value="90.00">6 Dozen - $90.00</option>
+ <option value="105.00">7 Dozen - $105.00</option>
+ <option value="120.00">8 Dozen - $120.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Eden Cheese Bread', 'sel-brd-6')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/rollingbayan.jpeg" alt="Rolling Bayan">
+ <h3>Rolling Bayan</h3>
+ <p class="item-description">A hard, red, and sweet Philippine cookie.</p>
+ <select class="unit-select" id="sel-brd-7">
+ <option value="16.00">16pc - $16.00</option>
+ <option value="32.00">32pc - $32.00</option>
+ <option value="48.00">48pc - $48.00</option>
+ <option value="64.00">64pc - $64.00</option>
+ <option value="80.00">80pc - $80.00</option>
+ <option value="84.00">96pc - $84.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Rolling Bayan', 'sel-brd-7')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/binangkal.jpeg" alt="Binangkal">
+ <h3>Binangkal</h3>
+ <p class="item-description">Philippine deep fried dough snack coated in sesame seeds.</p>
+ <select class="unit-select" id="sel-brd-8">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Binangkal', 'sel-brd-8')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/monay.jpeg" alt="Monay">
+ <h3>Monay</h3>
+ <p class="item-description">A popular Filipino bread with a slight sweet taste and a indentation down the middle.</p>
+ <select class="unit-select" id="sel-brd-9">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Monay', 'sel-brd-9')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/starbread.jpeg" alt="Star Bread">
+ <h3>Star Bread</h3>
+ <p class="item-description">A dense and sweet bread from the Philippine's, known with its star shaped crack at the top.</p>
+ <select class="unit-select" id="sel-brd-10">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Star Bread', 'sel-brd-10')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/redpudding.jpeg" alt="Red Pudding">
+ <h3>Red Pudding</h3>
+ <p class="item-description">A soft, sweet bread with a reddish pink bread pudding in the middle made from bread.</p>
+ <select class="unit-select" id="sel-brd-11">
+ <option value="16.00">16 Slices - $16.00</option>
+ <option value="32.00">32 Sclices - $32.00</option>
+ <option value="48.00">48 Sclices - $48.00</option>
+ <option value="64.00">64 Sclices - $64.00</option>
+ <option value="80.00">80 Sclices - $80.00</option>
+ <option value="84.00">96 Sclices - $84.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Red Pudding', 'sel-brd-11')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/specialensaymadaspecial.jpeg" alt="Ube Cheese Ensaymada Special">
+ <h3>Ube Cheese Ensaymada Special</h3>
+ <p class="item-description">Soft and sweet Filipino bread with an ube filling with icing and a grated eden cheese topping.</p>
+ <select class="unit-select" id="sel-brd-12">
+ <option value="20.00">1 Dozen - $20.00</option>
+ <option value="40.00">2 Dozen - $40.00</option>
+ <option value="60.00">3 Dozen - $60.00</option>
+ <option value="80.00">4 Dozen - $80.00</option>
+ <option value="100.00">5 Dozen - $100.00</option>
+ <option value="120.00">6 Dozen - $120.00</option>
+ <option value="140.00">7 Dozen - $140.00</option>
+ <option value="160.00">8 Dozen - $160.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cheese Ensaymada Special', 'sel-brd-12')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ubecheesepandesal.jpeg" alt="Ube Cheese Pandesal">
+ <h3>Ube Cheese Pandesal</h3>
+ <p class="item-description">A purple version of the Pandesal except this one includes the special ube filling.</p>
+ <select class="unit-select" id="sel-brd-13">
+ <option value="15.00">1 Dozen - $15.00</option>
+ <option value="30.00">2 Dozen - $30.00</option>
+ <option value="45.00">3 Dozen - $45.00</option>
+ <option value="60.00">4 Dozen - $60.00</option>
+ <option value="75.00">5 Dozen - $75.00</option>
+ <option value="90.00">6 Dozen - $90.00</option>
+ <option value="105.00">7 Dozen - $105.00</option>
+ <option value="120.00">8 Dozen - $120.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cheese Pandesal', 'sel-brd-13')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/mushroombread.png" alt="Mushroom Bread">
+ <h3>Mushroom Bread</h3>
+ <p class="item-description">A classic, hard-dough bread roll with a distinctive mushroom shape, often slightly sweet, with a dense interior and a subtly crisp crust</p>
+ <select class="unit-select" id="sel-brd-14">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Mushroom Bread', 'sel-brd-14')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/pilipit.jpeg" alt="Pilipit">
+ <h3>Pilipit</h3>
+ <p class="item-description">A signature Philippine deep fried pastry that is twistied into a rope and covered in sugar.</p>
+ <select class="unit-select" id="sel-brd-15">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Pilipit', 'sel-brd-15')">Add to Cart</button>
+ </div>
+ </div>
+ </section>
+
+
+
+
+
+
+ <section id="desserts" class="content-section">
+ <h2>🍰 Sweet Desserts</h2>
+ <div class="item-grid">
+ <div class="item-card">
+ <img src="Images/ubecrinkles.jpeg" alt="Ube Crinkles">
+ <h3>Fudge Ube Crinkles</h3>
+ <p class="item-description">Soft ube cookie covered in powdered sugar.</p>
+ <select class="unit-select" id="sel-des-1">
+ <option value="14.00">1 Dozen - $14.00</option>
+ <option value="28.00">2 Dozen - $28.00</option>
+ <option value="42.00">3 Dozen - $42.00</option>
+ <option value="56.00">4 Dozen - $56.00</option>
+ <option value="70.00">5 Dozen - $70.00</option>
+ <option value="84.00">6 Dozen - $84.00</option>
+ <option value="98.00">7 Dozen - $98.00</option>
+ <option value="112.00">8 Dozen - $112.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Crinkles', 'sel-des-1')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ubecakeroll.jpeg" alt="Ube Cake Roll">
+ <h3>Ube Cake Roll</h3>
+ <p class="item-description">Cake roll made out of ube with a creamy white icing.</p>
+ <select class="unit-select" id="sel-des-2">
+ <option value="28.00">1 Roll - $28.00</option>
+ <option value="56.00">2 Rolls - $56.00</option>
+ <option value="84.00">3 Rolls - $84.00</option>
+ <option value="112.00">4 Rolls - $112.00</option>
+ <option value="140.00">5 Rolls - $140.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cake Roll', 'sel-des-2')">Add to Cart</button>
+ </div>
+ <div class="item-card">
+ <img src="Images/ubecakeflan.png" alt="Ube Cake Flan ">
+ <h3>Ube Cake Flan</h3>
+ <p class="item-description">Round Ube cake with a leche flan center.</p>
+ <select class="unit-select" id="sel-lim-2">
+ <option value="48.00">1 Cake - $48.00</option>
+ <option value="96.00">2 Cakes - $96.00</option>
+ <option value="144.00">3 Cakes - $144.00</option>
+ <option value="192.00">4 Cakes - $192.00</option>
+ <option value="240.00">4 Cakes - $240.00</option>
+ </select>
+ <button class="add-to-cart" onclick="addToCart('Ube Cake Flan', 'sel-des-3')">Add to Cart</button>
+ </div>
+ </div>
+ </section>
+
+ <section id="about" class="content-section" style="text-align: center; border-bottom: none;">
+ <h2>ℹ️ About us</h2>
+ <p style="font-size: 180 px; line-height: 4; max-width: 800px; margin: 0 auto; color: #000000;">
+ Fresh Philippine bread that will give you a sweet taste of home abroad!
+ </p>
+ </section>
+ </main>
+
+ <script>
+ // --- DATA PERSISTENCE ---
+ let cartContents = JSON.parse(localStorage.getItem('jensCart')) || [];
+ const persistFields = document.querySelectorAll('.persist');
+ persistFields.forEach(field => {
+ field.value = localStorage.getItem(field.id) || "";
+ field.addEventListener('input', () => localStorage.setItem(field.id, field.value));
+ });
+
+ // --- UI ELEMENTS ---
+ const searchForm = document.querySelector('.search-from');
+ const cartSidebar = document.getElementById('shopping-cart');
+ const navbar = document.querySelector('.navbar');
+
+ document.querySelector('#menu-btn').onclick = () => {
+ navbar.classList.toggle('active');
+ searchForm.classList.remove('active');
+ cartSidebar.classList.remove('open');
+ };
+
+ document.querySelector('#search-btn').onclick = () => {
+ searchForm.classList.toggle('active');
+ navbar.classList.remove('active');
+ cartSidebar.classList.remove('open');
+ };
+
+ document.querySelector('#cart-btn').onclick = () => {
+ cartSidebar.classList.add('open');
+ searchForm.classList.remove('active');
+ navbar.classList.remove('active');
+ };
+
+ document.querySelector('#close-cart').onclick = () => cartSidebar.classList.remove('open');
+
+ document.querySelectorAll('.navbar a').forEach(link => {
+ link.onclick = () => navbar.classList.remove('active');
+ });
+
+ // --- FILTER FUNCTION ---
+ function filterProducts() {
+ let filterValue = document.getElementById('search-box').value.toLowerCase();
+ let sections = document.querySelectorAll('.content-section');
+ sections.forEach(section => {
+ let cards = section.querySelectorAll('.item-card');
+ let matchCount = 0;
+ cards.forEach(card => {
+ let name = card.querySelector('h3').innerText.toLowerCase();
+ if(name.includes(filterValue)) { card.style.display = 'flex'; matchCount++; }
+ else { card.style.display = 'none'; }
+ });
+ section.style.display = (matchCount > 0 || filterValue === "") ? 'block' : 'none';
+ });
+ }
+
+ // --- CART LOGIC ---
+ function addToCart(name, selectId) {
+ const select = document.getElementById(selectId);
+ const price = parseFloat(select.value);
+ const unitText = select.options[select.selectedIndex].text.split(' - ')[0];
+ const itemKey = `${name} (${unitText})`;
+ const existingItem = cartContents.find(item => item.key === itemKey);
+ if (existingItem) { existingItem.quantity += 1; } 
+ else { cartContents.push({ key: itemKey, name: name, unit: unitText, price: price, quantity: 1 }); }
+ saveAndUpdate();
+ }
+
+ function updateQuantity(key, delta) {
+ const item = cartContents.find(i => i.key === key);
+ if (!item) return;
+ item.quantity += delta;
+ if (item.quantity <= 0) {
+ if(confirm("Remove this item?")) { cartContents = cartContents.filter(i => i.key !== key); }
+ else { item.quantity = 1; }
+ }
+ saveAndUpdate();
+ }
+
+ function clearCart() { if (cartContents.length > 0 && confirm("Clear cart?")) { cartContents = []; saveAndUpdate(); } }
+
+ function saveAndUpdate() {
+ localStorage.setItem('jensCart', JSON.stringify(cartContents));
+ updateCartDisplay();
+ }
+
+ function updateCartDisplay() {
+ const container = document.getElementById('cart-items');
+ const totalDisplay = document.getElementById('cart-total');
+ const badge = document.getElementById('cart-badge');
+ let grandTotal = 0, totalCount = 0;
+ container.innerHTML = cartContents.length === 0 ? '<p style="text-align:center; color:#999; margin-top: 5rem; font-size:1.4rem;">Empty.</p>' : '';
+ cartContents.forEach((item) => {
+ const itemTotal = item.price * item.quantity;
+ grandTotal += itemTotal; totalCount += item.quantity;
+ const minusIcon = item.quantity === 1 ? '<i class="fas fa-trash"></i>' : '<i class="fas fa-minus"></i>';
+ container.innerHTML += `<div class="cart-item-row">
+ <div style="flex: 1;"><div style="font-weight:bold; font-size: 1.4rem;">${item.name}</div>
+ <div style="color: #666; font-size: 1.1rem;">${item.unit}</div>
+ <div class="qty-controls"><button class="qty-btn" onclick="updateQuantity('${item.key}', -1)">${minusIcon}</button>
+ <span class="qty-value">${item.quantity}</span><button class="qty-btn" onclick="updateQuantity('${item.key}', 1)"><i class="fas fa-plus"></i></button></div></div>
+ <div style="text-align: right;"><span style="font-weight:bold; font-size: 1.5rem; color: var(--main-color);">$${itemTotal.toFixed(2)}</span></div></div>`;
+ });
+ totalDisplay.textContent = grandTotal.toFixed(2);
+ badge.textContent = totalCount;
+ badge.style.display = totalCount > 0 ? 'block' : 'none';
+ }
+ window.onload = updateCartDisplay;
+ function confirmSchedule() {
+ if (cartContents.length === 0) {
+ alert("Your cart is empty!");
+ return;
+ }
+
+ // 1. Get the customer's name
+ // (If you don't have a name input field, this asks for it via popup)
+ const userName = prompt("Please enter your name for the order:");
+ if (!userName) return;
+
+ // 2. Get the current Date and Time
+ const now = new Date();
+ const dateTimeString = now.toLocaleDateString() + " at " + now.toLocaleTimeString();
+
+ // 3. Format the cart items into a clear list for the email
+ const itemsString = cartContents.map(item => 
+ `${item.quantity}x ${item.name} (${item.unit}) - $${(item.price * item.quantity).toFixed(2)}`
+ ).join("\n");
+
+ const totalAmount = document.getElementById('cart-total').textContent;
+
+ // 4. Put the info into the hidden form
+ document.getElementById('email_user_name').value = userName;
+ document.getElementById('email_order_date').value = dateTimeString;
+ document.getElementById('email_cart_details').value = itemsString;
+ document.getElementById('email_total_price').value = "$" + totalAmount;
+
+ // 5. Send the email
+ const serviceID = 'service_dn57jip';
+ const templateID = 'template_c4iqx15'; // Replace with your Template ID from EmailJS
+
+ emailjs.sendForm(serviceID, templateID, '#emailjs-form')
+ .then(() => {
+ // 6. Success Pop-up
+ alert("Your order has been placed!");
+ 
+ // Clear cart and update UI (using your existing functions)
+ cartContents = []; 
+ localStorage.removeItem('jensCart');
+ updateCartDisplay();
+ }, (err) => {
+ alert("Failed to send: " + JSON.stringify(err));
+ });
+}
+
+ </script>
+ <form id="emailjs-form" style="display: none;">
+ <input type="text" name="user_name" id="email_user_name">
+ <input type="text" name="order_date" id="email_order_date">
+ <input type="text" name="cart_details" id="email_cart_details">
+ <input type="text" name="total_price" id="email_total_price">
+</form>
+ </body>
+ </html>
